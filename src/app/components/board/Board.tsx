@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import type { BoardTask, TaskStatus } from '@/lib/task-types';
-import { updateTaskStatus } from '../actions';
+import { updateTaskStatus } from '../../actions';
 import BoardColumn from './BoardColumn';
 import { columns } from './board-columns';
 

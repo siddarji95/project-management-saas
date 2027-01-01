@@ -1,6 +1,6 @@
 import type { DragEvent } from 'react';
 import type { BoardTask, TaskStatus } from '@/lib/task-types';
-import TaskCard from './TaskCard';
+import TaskCard from '../tasks/TaskCard';
 import { getDraggedTaskId, isTaskDrag } from './task-drag';
 
 type BoardColumnProps = {

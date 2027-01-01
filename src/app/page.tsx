@@ -1,8 +1,8 @@
 import { auth } from '@/auth';
 import { getDb } from '@/lib/db';
-import Landing from './components/landing';
-import Sidebar from './components/sidebar';
-import WorkspaceContent from './components/WorkspaceContent';
+import Landing from './components/landing/Landing';
+import Sidebar from './components/layout/Sidebar';
+import WorkspaceContent from './components/workspace/WorkspaceContent';
 
 type SearchParams = Promise<{ workspace?: string; project?: string; error?: string }>;
 

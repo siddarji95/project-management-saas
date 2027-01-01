@@ -1,7 +1,7 @@
 import type { BoardTask } from '@/lib/task-types';
-import { createProject, createWorkspace } from '../actions';
-import Board from './Board';
-import TaskModal from './TaskModal';
+import { createProject, createWorkspace } from '../../actions';
+import Board from '../board/Board';
+import TaskModal from '../tasks/TaskModal';
 
 type WorkspaceContentProps = {
 	workspace?: { id: string; name: string };

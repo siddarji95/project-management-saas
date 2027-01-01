@@ -1,8 +1,8 @@
 import type { ChangeEvent, DragEvent } from 'react';
 import { isTaskStatus } from '@/lib/task-types';
 import type { BoardTask, TaskStatus } from '@/lib/task-types';
-import { columns } from './board-columns';
-import { startTaskDrag } from './task-drag';
+import { columns } from '../board/board-columns';
+import { startTaskDrag } from '../board/task-drag';
 
 type TaskCardProps = {
 	task: BoardTask;

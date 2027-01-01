@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { createProject, createWorkspace, signOutUser } from '../actions';
-import Brand from './brand';
+import { createProject, createWorkspace, signOutUser } from '../../actions';
+import Brand from '../shared/Brand';
 
 type Workspace = {
 	id: string;

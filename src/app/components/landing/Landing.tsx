@@ -1,5 +1,5 @@
-import { signInWithGitHub } from '../actions';
-import Brand from './brand';
+import { signInWithGitHub } from '../../actions';
+import Brand from '../shared/Brand';
 
 export default function Landing() {
 	return (

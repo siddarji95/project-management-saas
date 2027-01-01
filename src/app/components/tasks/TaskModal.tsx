@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
-import { createTask } from '../actions';
+import { createTask } from '../../actions';
 import TaskForm from './TaskForm';
 
 type TaskModalProps = {
