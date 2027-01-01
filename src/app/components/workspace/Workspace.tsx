@@ -1,17 +1,13 @@
-import type { BoardTask } from '@/lib/task-types';
+'use client';
+
 import { createProject, createWorkspace } from '../../actions';
+import { useWorkspaceData } from '../../context/WorkspaceContext';
 import Board from '../board/Board';
 import TaskModal from '../tasks/TaskModal';
 
-type WorkspaceContentProps = {
-	workspace?: { id: string; name: string };
-	project: { id: string; name: string; description: string; tasks: BoardTask[] } | null;
-	members: { id: string; name: string | null; email: string | null }[];
-	firstName: string;
-	error?: string;
-};
+export default function Workspace() {
+	const { workspace, project, firstName, error } = useWorkspaceData();
 
-export default function WorkspaceContent({ workspace, project, members, firstName, error }: WorkspaceContentProps) {
 	return (
 		<div className="main-content" role="main">
 			<div className="topbar">
@@ -55,7 +51,7 @@ export default function WorkspaceContent({ workspace, project, members, firstNam
 								<h1>{project.name}</h1>
 								<p>{project.description || "Track and manage your project's tasks."}</p>
 							</div>
-							<TaskModal key={project.id} workspaceId={workspace.id} projectId={project.id} members={members} />
+							<TaskModal key={project.id} />
 						</div>
 						<div className="board-tabs">
 							<span className="selected-tab">Board view</span>
@@ -68,3 +64,4 @@ export default function WorkspaceContent({ workspace, project, members, firstNam
 		</div>
 	);
 }
+

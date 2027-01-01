@@ -1,21 +1,14 @@
+'use client';
+
 import Link from 'next/link';
 import { createProject, createWorkspace, signOutUser } from '../../actions';
+import { useWorkspaceData } from '../../context/WorkspaceContext';
 import Brand from '../shared/Brand';
 
-type Workspace = {
-	id: string;
-	name: string;
-	projects: { id: string; name: string }[];
-};
+export default function Sidebar() {
+	const { workspaces, workspace, project, user } = useWorkspaceData();
+	const projectId = project?.id;
 
-type SidebarProps = {
-	workspaces: Workspace[];
-	workspace?: Workspace;
-	projectId?: string;
-	user: { name?: string | null; email?: string | null };
-};
-
-export default function Sidebar({ workspaces, workspace, projectId, user }: SidebarProps) {
 	return (
 		<div className="sidebar" role="complementary">
 			<Brand />

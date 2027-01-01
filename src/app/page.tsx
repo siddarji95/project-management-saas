@@ -2,7 +2,8 @@ import { auth } from '@/auth';
 import { getDb } from '@/lib/db';
 import Landing from './components/landing/Landing';
 import Sidebar from './components/layout/Sidebar';
-import WorkspaceContent from './components/workspace/WorkspaceContent';
+import Workspace from './components/workspace/Workspace';
+import { WorkspaceDataProvider } from './context/WorkspaceContext';
 
 type SearchParams = Promise<{ workspace?: string; project?: string; error?: string }>;
 
@@ -55,8 +56,19 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
 	return (
 		<div className="app-shell">
-			<Sidebar workspaces={workspaces} workspace={workspace} projectId={project?.id} user={session.user} />
-			<WorkspaceContent workspace={workspace} project={project} members={members} firstName={firstName} error={params.error} />
+			<WorkspaceDataProvider value={{
+				workspaces,
+				workspace,
+				project,
+				members,
+				user: session.user,
+				firstName,
+				error: params.error,
+			}}
+			>
+				<Sidebar />
+				<Workspace />
+			</WorkspaceDataProvider>
 		</div>
 	);
 }

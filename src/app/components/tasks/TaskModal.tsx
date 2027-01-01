@@ -3,18 +3,16 @@
 import { useState, useTransition } from 'react';
 import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
 import { createTask } from '../../actions';
+import { useWorkspaceData } from '../../context/WorkspaceContext';
 import TaskForm from './TaskForm';
 
-type TaskModalProps = {
-	workspaceId: string;
-	projectId: string;
-	members: { id: string; name: string | null; email: string | null }[];
-};
-
-export default function TaskModal({ workspaceId, projectId, members }: TaskModalProps) {
+export default function TaskModal() {
+	const { workspace, project } = useWorkspaceData();
 	const [modalState, setModalState] = useState<'initial' | 'open' | 'closed'>('initial');
 	const [pending, startTransition] = useTransition();
 	const [error, setError] = useState('');
+
+	if (!workspace || !project) return null;
 
 	function openModal() {
 		setModalState('open');
@@ -90,9 +88,6 @@ export default function TaskModal({ workspaceId, projectId, members }: TaskModal
 							&times;
 						</button>
 						<TaskForm
-							workspaceId={workspaceId}
-							projectId={projectId}
-							members={members}
 							pending={pending}
 							error={error}
 							onSubmit={handleSubmitTask}

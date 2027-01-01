@@ -1,15 +1,16 @@
 import type { FormEventHandler } from 'react';
+import { useWorkspaceData } from '../../context/WorkspaceContext';
 
 type TaskFormProps = {
-	workspaceId: string;
-	projectId: string;
-	members: { id: string; name: string | null; email: string | null }[];
 	pending: boolean;
 	error: string;
 	onSubmit: FormEventHandler<HTMLFormElement>;
 };
 
-export default function TaskForm({ workspaceId, projectId, members, pending, error, onSubmit }: TaskFormProps) {
+export default function TaskForm({ pending, error, onSubmit }: TaskFormProps) {
+	const { workspace, project, members } = useWorkspaceData();
+	if (!workspace || !project) return null;
+
 	return (
 		<div className="create-task">
 			<div>
@@ -18,8 +19,8 @@ export default function TaskForm({ workspaceId, projectId, members, pending, err
 			</div>
 			{error && <p className="alert" role="alert">{error}</p>}
 			<form onSubmit={onSubmit} className="task-form">
-				<input type="hidden" name="workspaceId" value={workspaceId} />
-				<input type="hidden" name="projectId" value={projectId} />
+				<input type="hidden" name="workspaceId" value={workspace.id} />
+				<input type="hidden" name="projectId" value={project.id} />
 				<label>
 					Task name
 					<input name="title" placeholder="What needs doing?" maxLength={120} autoFocus required />
