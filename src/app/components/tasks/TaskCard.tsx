@@ -1,30 +1,29 @@
 import type { ChangeEvent, DragEvent } from 'react';
 import { isTaskStatus } from '@/lib/task-types';
-import type { BoardTask, TaskStatus } from '@/lib/task-types';
+import type { BoardTask } from '@/lib/task-types';
 import { columns } from '../board/board-columns';
 import { startTaskDrag } from '../board/task-drag';
+import { moveTask } from '../board/move-task';
 
 type TaskCardProps = {
 	task: BoardTask;
-	pending: boolean;
-	onMove: (taskId: string, status: TaskStatus) => void;
 };
 
-export default function TaskCard({ task, pending, onMove }: TaskCardProps) {
+export default function TaskCard({ task }: TaskCardProps) {
 	function handleDragStart(event: DragEvent<HTMLDivElement>) {
 		startTaskDrag(event.dataTransfer, task.id);
 	}
 
 	function handleStatusChange(event: ChangeEvent<HTMLSelectElement>) {
 		const status = event.target.value;
-		if (isTaskStatus(status)) onMove(task.id, status);
+		if (isTaskStatus(status)) void moveTask(task.id, status);
 	}
 
 	return (
 		<div
 			className="task-card"
 			role="article"
-			draggable={!pending}
+			draggable
 			onDragStart={handleDragStart}
 		>
 			<div className="task-top">
@@ -43,7 +42,6 @@ export default function TaskCard({ task, pending, onMove }: TaskCardProps) {
 				Move to
 				<select
 					aria-label={`Move ${task.title} to`}
-					disabled={pending}
 					value={task.status}
 					onChange={handleStatusChange}
 				>

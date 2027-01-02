@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import ErrorAlert from './components/shared/ErrorAlert';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
  * @param props.children - Page content rendered inside the document body.
  */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-	return <html lang="en"><body>{children}</body></html>;
+	return <html lang="en"><body><ErrorAlert />{children}</body></html>;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
 import { createTask } from '../../actions';
 import { useWorkspaceData } from '../../context/WorkspaceContext';
@@ -9,7 +9,6 @@ import TaskForm from './TaskForm';
 export default function TaskModal() {
 	const { workspace, project } = useWorkspaceData();
 	const [modalState, setModalState] = useState<'initial' | 'open' | 'closed'>('initial');
-	const [pending, startTransition] = useTransition();
 	const [error, setError] = useState('');
 
 	if (!workspace || !project) return null;
@@ -19,10 +18,8 @@ export default function TaskModal() {
 	}
 
 	function closeModal() {
-		if (!pending) {
-			setModalState('closed');
-			setError('');
-		}
+		setModalState('closed');
+		setError('');
 	}
 
 	function handleOverlayClick(event: MouseEvent<HTMLDivElement>) {
@@ -37,23 +34,20 @@ export default function TaskModal() {
 		}
 	}
 
-	function handleSubmitTask(event: FormEvent<HTMLFormElement>) {
+	async function handleSubmitTask(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (pending) return;
 		const formData = new FormData(event.currentTarget);
 		setError('');
-		startTransition(async () => {
-			try {
-				const result = await createTask(formData);
-				if (result.error) {
-					setError(result.error);
-				} else {
-					setModalState('closed');
-				}
-			} catch {
-				setError('Could not create the task. Please refresh and try again.');
+		try {
+			const result = await createTask(formData);
+			if (result.error) {
+				setError(result.error);
+			} else {
+				setModalState('closed');
 			}
-		});
+		} catch {
+			setError('Could not create the task. Please refresh and try again.');
+		}
 	}
 
 	return (
@@ -82,13 +76,11 @@ export default function TaskModal() {
 							className="modal-close"
 							type="button"
 							aria-label="Close task modal"
-							disabled={pending}
 							onClick={closeModal}
 						>
 							&times;
 						</button>
 						<TaskForm
-							pending={pending}
 							error={error}
 							onSubmit={handleSubmitTask}
 						/>

@@ -505,6 +505,12 @@ a {
   padding: 12px;
 }
 
+.board-column.drop-target {
+  outline: 2px dashed #85b8ff;
+  outline-offset: -2px;
+  background: #e9f2ff;
+}
+
 .column-heading {
   display: flex;
   align-items: center;

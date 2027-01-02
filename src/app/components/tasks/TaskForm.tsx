@@ -2,12 +2,11 @@ import type { FormEventHandler } from 'react';
 import { useWorkspaceData } from '../../context/WorkspaceContext';
 
 type TaskFormProps = {
-	pending: boolean;
 	error: string;
 	onSubmit: FormEventHandler<HTMLFormElement>;
 };
 
-export default function TaskForm({ pending, error, onSubmit }: TaskFormProps) {
+export default function TaskForm({ error, onSubmit }: TaskFormProps) {
 	const { workspace, project, members } = useWorkspaceData();
 	if (!workspace || !project) return null;
 
@@ -46,9 +45,7 @@ export default function TaskForm({ pending, error, onSubmit }: TaskFormProps) {
 						))}
 					</select>
 				</label>
-				<button className="button primary" type="submit" disabled={pending}>
-					{pending ? 'Creating...' : 'Create task'}
-				</button>
+				<button className="button primary" type="submit">Create task</button>
 			</form>
 		</div>
 	);
