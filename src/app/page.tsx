@@ -33,25 +33,26 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 	});
 	const workspace = workspaces.find((item) => item.id === params.workspace) ?? workspaces[0];
 	const selectedProject = workspace?.projects.find((item) => item.id === params.project) ?? workspace?.projects[0];
-	const project = selectedProject
-		? {
-			...selectedProject,
-			tasks: await getDb().task.findMany({
+	const [tasks, memberships] = await Promise.all([
+		selectedProject
+			? getDb().task.findMany({
 				where: { projectId: selectedProject.id, project: { workspace: { memberships: { some: { userId } } } } },
 				orderBy: { createdAt: 'desc' },
 				select: {
 					id: true, title: true, description: true, status: true, priority: true,
 					assignee: { select: { name: true, email: true } },
 				},
-			}),
-		}
-		: null;
-	const members = workspace
-		? (await getDb().membership.findMany({
-			where: { workspaceId: workspace.id, workspace: { memberships: { some: { userId } } } },
-			select: { user: { select: { id: true, name: true, email: true } } },
-		})).map(({ user }) => user)
-		: [];
+			})
+			: Promise.resolve([]),
+		workspace
+			? getDb().membership.findMany({
+				where: { workspaceId: workspace.id, workspace: { memberships: { some: { userId } } } },
+				select: { user: { select: { id: true, name: true, email: true } } },
+			})
+			: Promise.resolve([]),
+	]);
+	const project = selectedProject ? { ...selectedProject, tasks } : null;
+	const members = memberships.map(({ user }) => user);
 	const firstName = session.user.name?.split(' ')[0] || 'there';
 
 	return (

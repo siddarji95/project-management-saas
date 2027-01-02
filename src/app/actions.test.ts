@@ -3,17 +3,25 @@ import { revalidatePath } from "next/cache";
 
 jest.mock("@/auth", () => ({ auth: () => mocks.auth(), signIn: jest.fn(), signOut: jest.fn() }));
 jest.mock("@/lib/db", () => ({
-  getDb: () => ({ task: { create: mocks.createTask, updateMany: mocks.updateTask } }),
+  getDb: () => ({
+    task: { create: mocks.createTask, updateMany: mocks.updateTask, findMany: mocks.findTasks },
+    workspace: { findMany: mocks.findWorkspaces },
+    membership: { findMany: mocks.findMembers },
+  }),
 }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 jest.mock("next/navigation", () => ({ redirect: jest.fn(() => { throw new Error("redirect"); }) }));
 
 import { createTask, updateTaskStatus } from "./actions";
+import Home from "./page";
 
 const mocks = {
   auth: jest.fn<Promise<{ user: { id: string } } | null>, []>(),
   createTask: jest.fn(),
   updateTask: jest.fn(),
+  findTasks: jest.fn(),
+  findWorkspaces: jest.fn(),
+  findMembers: jest.fn(),
   revalidate: jest.mocked(revalidatePath),
 };
 
@@ -21,6 +29,68 @@ describe("workspace authorization", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mocks.auth.mockResolvedValue({ user: { id: "current-user" } });
+  });
+
+  describe("workspace data loading", () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+      mocks.auth.mockResolvedValue({ user: { id: "current-user" } });
+    });
+
+    it("starts task and member queries together and returns their results", async () => {
+      const workspace = {
+        id: "workspace-1", name: "Workspace",
+        projects: [{ id: "project-1", name: "Project", description: "", workspaceId: "workspace-1" }],
+      };
+      const task = { id: "task-1", title: "Task", description: "", status: "TODO", priority: "MEDIUM", assignee: null };
+      const member = { id: "current-user", name: "Member", email: null };
+      let resolveTasks!: (value: (typeof task)[]) => void;
+      mocks.findWorkspaces.mockResolvedValueOnce([workspace]);
+      mocks.findTasks.mockImplementationOnce(() => new Promise((resolve) => { resolveTasks = resolve; }));
+      mocks.findMembers.mockResolvedValueOnce([{ user: member }]);
+
+      const result = Home({ searchParams: Promise.resolve({}) });
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      try {
+        expect(mocks.findTasks).toHaveBeenCalledTimes(1);
+        expect(mocks.findMembers).toHaveBeenCalledTimes(1);
+        expect(mocks.findTasks).toHaveBeenCalledWith(expect.objectContaining({
+          where: { projectId: "project-1", project: { workspace: { memberships: { some: { userId: "current-user" } } } } },
+        }));
+        expect(mocks.findMembers).toHaveBeenCalledWith(expect.objectContaining({
+          where: { workspaceId: "workspace-1", workspace: { memberships: { some: { userId: "current-user" } } } },
+        }));
+      } finally {
+        resolveTasks([task]);
+      }
+
+      const page = await result;
+      expect(page.props.children.props.value).toMatchObject({
+        workspace, project: { ...workspace.projects[0], tasks: [task] }, members: [member],
+      });
+    });
+
+    it("does not fetch tasks or members when there is no workspace", async () => {
+      mocks.findWorkspaces.mockResolvedValueOnce([]);
+
+      const page = await Home({ searchParams: Promise.resolve({}) });
+
+      expect(mocks.findTasks).not.toHaveBeenCalled();
+      expect(mocks.findMembers).not.toHaveBeenCalled();
+      expect(page.props.children.props.value).toMatchObject({ project: null, members: [] });
+    });
+
+    it("loads members without fetching tasks when the workspace has no projects", async () => {
+      const workspace = { id: "workspace-1", name: "Workspace", projects: [] };
+      const member = { id: "current-user", name: "Member", email: null };
+      mocks.findWorkspaces.mockResolvedValueOnce([workspace]);
+      mocks.findMembers.mockResolvedValueOnce([{ user: member }]);
+
+      const page = await Home({ searchParams: Promise.resolve({}) });
+
+      expect(mocks.findTasks).not.toHaveBeenCalled();
+      expect(page.props.children.props.value).toMatchObject({ workspace, project: null, members: [member] });
+    });
   });
 
   it("scopes task status updates to the signed-in user's workspace", async () => {
